@@ -4,7 +4,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import relationship
 from datetime import datetime
-from config.database import Base
+from backend.config.database import Base
 
 
 class Post(Base):
