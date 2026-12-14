@@ -1,83 +1,363 @@
 :root {
   color-scheme: light dark;
-  --bg: #eef1f4;
+  --bg: #f3f5f7;
   --surface: #ffffff;
+  --surface-muted: #f7f8fa;
   --text: #17212b;
-  --border: #b8c2cc;
-  --accent: #1f5fbf;
-  --error: #b3261e;
-  font-family: system-ui, sans-serif;
+  --muted: #5f6c78;
+  --border: #d7dee5;
+  --accent: #2f6fd6;
+  --accent-soft: #e8f1ff;
+  --danger: #b3261e;
+  --success: #1f8f5f;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #131920;
-    --surface: #1d252e;
-    --text: #e6ebf0;
-    --border: #465361;
+    --bg: #11171d;
+    --surface: #18212b;
+    --surface-muted: #1d2833;
+    --text: #e8edf2;
+    --muted: #a8b4c0;
+    --border: #334150;
     --accent: #7fb0ff;
-    --error: #ff9a92;
+    --accent-soft: #20324a;
+    --danger: #ff9a92;
+    --success: #7fd6ae;
   }
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
   min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 16px;
   background: var(--bg);
   color: var(--text);
 }
 
-#root { width: 100%; max-width: 360px; }
-
-main {
-  padding: 28px;
-  background: var(--surface);
-  border-radius: 12px;
-}
-
-h1 { margin: 0 0 20px; font-size: 1.5rem; }
-
-form p { margin: 0 0 12px; }
-
-input,
-button {
+#root {
   width: 100%;
-  padding: 10px 12px;
-  border-radius: 6px;
-  font: inherit;
 }
 
-input {
-  border: 1px solid var(--border);
-  background: transparent;
-  color: inherit;
+.page {
+  width: min(860px, calc(100% - 32px));
+  margin: 24px auto 40px;
+  display: grid;
+  gap: 16px;
 }
 
-button {
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: var(--surface);
-  cursor: pointer;
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 4px;
 }
 
-button:disabled { opacity: 0.6; cursor: wait; }
-
-form ~ button {
-  margin-top: 12px;
-  border: none;
-  background: none;
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--accent);
 }
 
+h1 {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.15;
+}
+
+h2 {
+  margin: 0 0 14px;
+  font-size: 1.2rem;
+}
+
+h3 {
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.auth-card {
+  max-width: 460px;
+}
+
+.stack-form,
+.post-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+input,
+textarea,
+button {
+  font: inherit;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 120px;
+  line-height: 1.45;
+}
+
+button {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(0.97);
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+button.secondary,
+.link-button {
+  background: transparent;
+  color: var(--accent);
+}
+
+button.secondary {
+  border-color: var(--border);
+}
+
+.link-button {
+  margin-top: 12px;
+  padding: 0;
+  border: none;
+  width: auto;
+  text-align: left;
+}
+
+.logout {
+  white-space: nowrap;
+}
+
 input:focus-visible,
+textarea:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-[role="alert"] { color: var(--error); }
+[role="alert"] {
+  margin-top: 12px;
+  color: var(--danger);
+}
+
+.profile-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.profile-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.checkbox-row input {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin: 0;
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.feed {
+  display: grid;
+  gap: 12px;
+}
+
+.feed-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+.feed-header h2 {
+  margin: 0;
+}
+
+.posts-list {
+  display: grid;
+  gap: 12px;
+}
+
+.post-card {
+  display: grid;
+  gap: 14px;
+}
+
+.post-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.post-author {
+  font-weight: 700;
+}
+
+.post-date {
+  margin-top: 4px;
+  font-size: 0.9rem;
+}
+
+.post-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--muted);
+}
+
+.badge-paid {
+  color: #8a5a00;
+  background: #fff7e6;
+  border-color: #f0ddb0;
+}
+
+.badge-free {
+  color: var(--success);
+  background: #effaf4;
+  border-color: #cfead9;
+}
+
+.badge-owner {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+
+.post-title {
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.post-image {
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+}
+
+.post-content {
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+.empty-state {
+  display: grid;
+  gap: 6px;
+}
+
+@media (max-width: 640px) {
+  .page {
+    width: min(860px, calc(100% - 24px));
+    margin-top: 16px;
+  }
+
+  .page-header,
+  .post-top,
+  .feed-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .post-badges {
+    justify-content: flex-start;
+  }
+
+  h1 {
+    font-size: 1.7rem;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .badge-paid {
+    color: #ffd68a;
+    background: #3a2d12;
+    border-color: #6a5422;
+  }
+
+  .badge-free {
+    background: #153126;
+    border-color: #28513f;
+  }
+}
