@@ -32,6 +32,10 @@ class PostOut(BaseModel):
     views: int
     created_at: datetime
     is_owner: bool
+    author_avatar: Optional[str] = None
+    comments_count: int = 0
+    likes_count: int = 0
+    liked_by_me: bool = False
 
     class Config:
         from_attributes = True

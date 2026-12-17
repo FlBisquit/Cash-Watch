@@ -52,6 +52,13 @@ export function AuthProvider({ children }) {
     [isLogin],
   );
 
+  const refreshProfile = useCallback(async () => {
+    if (!token) return null;
+    const data = await getProfile(token);
+    setProfile(data);
+    return data;
+  }, [token]);
+
   const logout = useCallback(() => {
     localStorage.removeItem("token");
     setToken(null);
@@ -73,10 +80,21 @@ export function AuthProvider({ children }) {
       loading,
       setError,
       handleAuthSubmit,
+      refreshProfile,
       logout,
       toggleMode,
     }),
-    [token, profile, isLogin, error, loading, handleAuthSubmit, logout, toggleMode],
+    [
+      token,
+      profile,
+      isLogin,
+      error,
+      loading,
+      handleAuthSubmit,
+      refreshProfile,
+      logout,
+      toggleMode,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

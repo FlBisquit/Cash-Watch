@@ -1,4 +1,35 @@
-﻿export default function PostForm({ form, setForm, onSubmit, submitLabel, saving, onCancel }) {
+﻿import { useState } from "react";
+import { imageUrl, uploadImage } from "../api.js";
+
+export default function PostForm({
+  form,
+  setForm,
+  onSubmit,
+  submitLabel,
+  saving,
+  onCancel,
+  token,
+}) {
+  const [uploading, setUploading] = useState(false);
+  const [imageError, setImageError] = useState("");
+
+  async function handleFile(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    setImageError("");
+    try {
+      const filename = await uploadImage(file, token);
+      setForm({ ...form, image: filename });
+    } catch (err) {
+      setImageError(err.message);
+    } finally {
+      setUploading(false);
+      event.target.value = "";
+    }
+  }
+
   return (
     <form className="post-form" onSubmit={onSubmit}>
       <label>
@@ -22,13 +53,29 @@
         />
       </label>
       <label>
-        Ссылка на изображение (необязательно)
+        Изображение поста (необязательно)
         <input
-          value={form.image}
-          onChange={(e) => setForm({ ...form, image: e.target.value })}
-          placeholder="https://..."
+          type="file"
+          accept="image/png,image/jpeg,image/gif,image/webp"
+          onChange={handleFile}
+          disabled={uploading || saving}
         />
       </label>
+      {uploading && <p className="muted">Загрузка изображения...</p>}
+      {imageError && <p role="alert">{imageError}</p>}
+      {form.image && (
+        <div className="image-preview">
+          <img src={imageUrl(form.image)} alt="Предпросмотр изображения поста" />
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => setForm({ ...form, image: "" })}
+            disabled={uploading || saving}
+          >
+            Удалить фото
+          </button>
+        </div>
+      )}
       <label className="checkbox-row">
         <input
           type="checkbox"
@@ -58,9 +105,16 @@
         </label>
       )}
       <div className="form-actions">
-        <button disabled={saving}>{saving ? "Сохранение..." : submitLabel}</button>
+        <button disabled={saving || uploading}>
+          {saving ? "Сохранение..." : submitLabel}
+        </button>
         {onCancel && (
-          <button type="button" className="secondary" onClick={onCancel} disabled={saving}>
+          <button
+            type="button"
+            className="secondary"
+            onClick={onCancel}
+            disabled={saving || uploading}
+          >
             Отмена
           </button>
         )}

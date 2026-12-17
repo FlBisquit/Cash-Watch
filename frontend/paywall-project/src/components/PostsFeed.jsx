@@ -1,3 +1,4 @@
+import { RefreshCw } from "lucide-react";
 import PostCard from "./PostCard.jsx";
 
 export default function PostsFeed({
@@ -9,16 +10,29 @@ export default function PostsFeed({
   editForm,
   setEditForm,
   saving,
+  token,
   onStartEdit,
   onCancelEdit,
   onUpdate,
+  onLike,
+  onLoadComments,
+  onAddComment,
+  onDeleteComment,
+  onOpenProfile,
 }) {
   return (
     <section className="feed">
       <div className="feed-header">
         <h2>Лента</h2>
-        <button className="secondary" onClick={onRefresh} disabled={loading}>
-          Обновить
+        <button
+          type="button"
+          className="secondary icon-button"
+          onClick={onRefresh}
+          disabled={loading}
+          aria-label="Обновить ленту"
+          title="Обновить ленту"
+        >
+          <RefreshCw size={18} className={loading ? "spin" : ""} />
         </button>
       </div>
       {error && <p role="alert">{error}</p>}
@@ -39,9 +53,15 @@ export default function PostsFeed({
               editForm={editForm}
               setEditForm={setEditForm}
               saving={saving}
+              token={token}
               onStartEdit={onStartEdit}
               onCancelEdit={onCancelEdit}
               onUpdate={onUpdate}
+              onLike={onLike}
+              onLoadComments={onLoadComments}
+              onAddComment={onAddComment}
+              onDeleteComment={onDeleteComment}
+              onOpenProfile={onOpenProfile}
             />
           ))}
         </div>

@@ -56,3 +56,52 @@ export const createPost = (payload, token) =>
 
 export const updatePost = (postId, payload, token) =>
   request(`/posts/${postId}`, { method: "PUT", body: payload, token });
+
+export const getComments = (postId, token) =>
+  request(`/posts/${postId}/comments`, { token });
+
+export const addComment = (postId, content, token, parentId = null) =>
+  request(`/posts/${postId}/comments`, {
+    method: "POST",
+    body: { content, parent_id: parentId },
+    token,
+  });
+
+export const deleteComment = (commentId, token) =>
+  request(`/comments/${commentId}`, { method: "DELETE", token });
+
+export const likePost = (postId, token) =>
+  request(`/posts/${postId}/like`, { method: "POST", token });
+
+export const getUserProfile = (userId, token) =>
+  request(`/users/${userId}/profile`, { token });
+
+export const updateProfile = (payload, token) =>
+  request("/profile", { method: "PUT", body: payload, token });
+
+export const uploadImage = async (file, token) => {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const headers = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let res;
+  try {
+    res = await fetch("/api/uploads/image", { method: "POST", headers, body: formData });
+  } catch {
+    throw new ApiError("Сервер не отвечает. Проверьте, что бекенд запущен.", 0);
+  }
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(errorMessage(data, res.status), res.status);
+  return data.filename;
+};
+
+export const imageUrl = (value) => {
+  if (!value) return "";
+  if (value.startsWith("http://") || value.startsWith("https://") || value.startsWith("/")) {
+    return value;
+  }
+  return `/api/uploads/${value}`;
+};

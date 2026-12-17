@@ -1,6 +1,6 @@
 from sqlalchemy import (
     Column, Integer, String, Text, Boolean,
-    DateTime, ForeignKey, Numeric, UniqueConstraint
+    Date, DateTime, ForeignKey, Numeric, UniqueConstraint
 )
 from sqlalchemy.orm import relationship
 from datetime import datetime
@@ -16,6 +16,7 @@ class User(Base):
     password_hash = Column(String(255), nullable=False)
     avatar = Column(String, nullable=True)
     description = Column(Text, nullable=True)
+    birth_date = Column(Date, nullable=True)
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, default=datetime.now)
     posts = relationship("Post", back_populates="author")

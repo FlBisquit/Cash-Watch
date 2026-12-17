@@ -49,7 +49,7 @@ PowerShell:
 py -3 -m venv backend\venv
 .\backend\venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install fastapi uvicorn sqlalchemy bcrypt pyjwt
+python -m pip install fastapi uvicorn sqlalchemy bcrypt pyjwt python-multipart
 ```
 
 Если PowerShell запрещает запуск скрипта активации, выполните перед активацией:

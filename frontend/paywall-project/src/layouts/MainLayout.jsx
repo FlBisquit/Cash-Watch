@@ -1,4 +1,12 @@
-﻿export default function MainLayout({ isAuthenticated, onLogout, children }) {
+﻿import { Plus } from "lucide-react";
+
+export default function MainLayout({
+  isAuthenticated,
+  onLogout,
+  onOpenProfile,
+  onCreatePost,
+  children,
+}) {
   return (
     <main className="page">
       <header className="page-header">
@@ -7,9 +15,23 @@
           <h1>Лента постов</h1>
         </div>
         {isAuthenticated && (
-          <button className="secondary logout" onClick={onLogout}>
-            Выйти
-          </button>
+          <div className="header-actions">
+            <button
+              type="button"
+              className="secondary icon-button create-button"
+              onClick={onCreatePost}
+              aria-label="Создать пост"
+              title="Создать пост"
+            >
+              <Plus size={20} strokeWidth={2.5} />
+            </button>
+            <button className="secondary" onClick={onOpenProfile}>
+              Профиль
+            </button>
+            <button className="secondary logout" onClick={onLogout}>
+              Выйти
+            </button>
+          </div>
         )}
       </header>
       {children}

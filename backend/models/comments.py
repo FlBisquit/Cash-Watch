@@ -14,6 +14,8 @@ class Comment(Base):
     author_id = Column(Integer, ForeignKey("users.id"))
     content = Column(Text, nullable=False)
     created_at = Column(DateTime, default=datetime.now)
+    parent_id = Column(Integer, ForeignKey("comments.id"), nullable=True)
     post = relationship("Post", back_populates="comments")
     author = relationship("User", back_populates="comments")
+    parent = relationship("Comment", remote_side=[id], backref="replies")
 
