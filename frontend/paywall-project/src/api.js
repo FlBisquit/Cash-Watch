@@ -17,7 +17,8 @@ function errorMessage(data, status) {
 async function request(path, { method = "GET", body, query, token } = {}) {
   const url = `/api${path}${query ? `?${new URLSearchParams(query)}` : ""}`;
   const headers = {};
-  if (body) headers["Content-Type"] = "application/json";
+  const isForm = body instanceof URLSearchParams;
+  if (body) headers["Content-Type"] = isForm ? "application/x-www-form-urlencoded" : "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let res;
@@ -25,7 +26,7 @@ async function request(path, { method = "GET", body, query, token } = {}) {
     res = await fetch(url, {
       method,
       headers,
-      body: body ? JSON.stringify(body) : undefined,
+      body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
     });
   } catch {
     throw new ApiError("Сервер не отвечает. Проверьте, что бекенд запущен.", 0);
@@ -45,7 +46,12 @@ export const register = async ({ username, email, password }) =>
   tokenFrom(await request("/register", { method: "POST", body: { username, email, password } }));
 
 export const login = async ({ email, password }) =>
-  tokenFrom(await request("/login", { method: "POST", query: { email, password } }));
+  tokenFrom(
+    await request("/login", {
+      method: "POST",
+      body: new URLSearchParams({ username: email, password }),
+    }),
+  );
 
 export const getProfile = (token) => request("/profile", { token });
 

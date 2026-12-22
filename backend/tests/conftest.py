@@ -2,6 +2,7 @@ import os
 import tempfile
 
 os.environ["DATABASE_URL"] = f"sqlite:///{tempfile.mkdtemp()}/test.db"
+os.environ.setdefault("SECRET_KEY", "test-secret-key-at-least-32-bytes-long")
 
 import pytest
 from fastapi.testclient import TestClient
@@ -23,7 +24,7 @@ def make_user(client):
     def create(name, admin=False):
         email = f"{name}@test.ru"
         response = client.post(
-            "/register", json={"username": name, "email": email, "password": "12345"}
+            "/register", json={"username": name, "email": email, "password": "password123"}
         )
         if admin:
             with SessionLocal() as db:

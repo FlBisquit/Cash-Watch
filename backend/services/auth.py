@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import bcrypt
 import jwt
@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from backend.config.database import get_db
 from backend.config.settings import ALGORITHM, SECRET_KEY, TOKEN_EXPIRE_MINUTES
 from backend.models import User
+from backend.schemes.users_schema import MAX_PASSWORD_BYTES
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
@@ -18,13 +19,16 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(password: str, password_hash: str) -> bool:
-    return bcrypt.checkpw(password.encode(), password_hash.encode())
+    raw = password.encode()
+    if len(raw) > MAX_PASSWORD_BYTES:
+        return False
+    return bcrypt.checkpw(raw, password_hash.encode())
 
 
 def create_token(user_id: int) -> str:
     data = {
         "sub": str(user_id),
-        "exp": datetime.now() + timedelta(minutes=TOKEN_EXPIRE_MINUTES),
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=TOKEN_EXPIRE_MINUTES),
     }
     return jwt.encode(data, SECRET_KEY, algorithm=ALGORITHM)
 

@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { buyPost, getPurchases, imageUrl } from "../src/api.js";
+import { buyPost, getPurchases, imageUrl, login } from "../src/api.js";
 
 function mockFetch(data, ok = true, status = 200) {
   const fetch = vi.fn().mockResolvedValue({ ok, status, json: async () => data });
@@ -22,6 +22,16 @@ test("buyPost отправляет запрос с токеном", async () => 
 test("ошибка сервера показывается текстом", async () => {
   mockFetch({ detail: "Пост уже куплен" }, false, 400);
   await expect(buyPost(1, "abc")).rejects.toThrow("Пост уже куплен");
+});
+
+test("login отправляет email и пароль формой, а не в адресе", async () => {
+  const fetch = mockFetch({ access_token: "abc" });
+  await login({ email: "anna@test.ru", password: "password123" });
+  const [url, options] = fetch.mock.calls[0];
+  expect(url).toBe("/api/login");
+  expect(options.method).toBe("POST");
+  expect(options.headers["Content-Type"]).toBe("application/x-www-form-urlencoded");
+  expect(options.body.toString()).toBe("username=anna%40test.ru&password=password123");
 });
 
 test("getPurchases возвращает историю", async () => {

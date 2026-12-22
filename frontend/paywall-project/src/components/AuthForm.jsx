@@ -18,6 +18,7 @@
           type="password"
           placeholder="Пароль"
           autoComplete={isLogin ? "current-password" : "new-password"}
+          minLength={isLogin ? undefined : 8}
           required
         />
         <button disabled={loading}>{isLogin ? "Войти" : "Зарегистрироваться"}</button>

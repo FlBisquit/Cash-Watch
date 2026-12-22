@@ -91,7 +91,7 @@ PowerShell:
 py -3 -m venv backend\venv
 .\backend\venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install fastapi uvicorn sqlalchemy bcrypt pyjwt python-multipart
+python -m pip install -r requirements.txt
 ```
 
 Если PowerShell блокирует запуск скрипта активации, выполните один раз в текущей сессии:
@@ -123,6 +123,8 @@ python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000 -B
 
 ## Администратор
 
+Админские функции есть только в консоли, отдельного интерфейса и API для управления правами нет. Флаг `is_admin` даёт ровно одно преимущество: администратор видит текст и картинку любого платного поста без покупки (`backend/services/posts.py`).
+
 Сначала зарегистрируйте аккаунт, затем из корня проекта:
 
 ```powershell
@@ -152,8 +154,8 @@ Vite проксирует запросы `/api/*` на `http://127.0.0.1:8000` (
 
 ### Авторизация / профиль
 
-- `POST /register` — регистрация, возвращает JWT.
-- `POST /login` — вход, возвращает JWT.
+- `POST /register` — регистрация (корректный email, пароль от 8 символов и до 72 байт в UTF-8), возвращает JWT.
+- `POST /login` — вход по форме `application/x-www-form-urlencoded` (`username` = email, `password`), возвращает JWT. Именно эту форму ожидает кнопка **Authorize** в Swagger; пароль не попадает в адрес запроса.
 - `GET /profile` — текущий пользователь.
 - `PUT /profile` — обновление профиля (`username`, `description`, `birth_date`, `avatar`).
 - `GET /users/{user_id}/profile` — профиль пользователя с его постами.
@@ -171,7 +173,7 @@ Vite проксирует запросы `/api/*` на `http://127.0.0.1:8000` (
 ### Покупки
 
 - `POST /posts/{post_id}/buy` — купить платный пост.
-- `GET /purchases` — история: `bought` (купил) и `sold` (продал).
+- `GET /purchases` — история: `bought` (купил) и `sold` (продал). Цена фиксируется в момент покупки; сделать уже купленный пост бесплатным нельзя (цену менять можно).
 
 ### Загрузка файлов
 
@@ -183,7 +185,7 @@ Vite проксирует запросы `/api/*` на `http://127.0.0.1:8000` (
 Backend (из корня проекта):
 
 ```powershell
-python -m pip install pytest httpx
+python -m pip install -r requirements-dev.txt
 python -m pytest backend/tests
 ```
 
@@ -220,4 +222,12 @@ npm run preview
 
 ## Примечание по безопасности
 
-В `backend/config/settings.py` используется тестовый ключ `SECRET_KEY = "change-this-secret-key"`. Перед реальным деплоем замените его на секретное значение из переменных окружения.
+Секретный ключ для подписи JWT не хранится в репозитории: он читается из переменной окружения `SECRET_KEY`, а если её нет — из локального файла `backend/.secret_key` (создаётся автоматически и добавлен в `.gitignore`). Токены действуют 1 час.
+
+В PowerShell задать ключ можно так:
+
+```powershell
+$env:SECRET_KEY = "мой-длинный-секретный-ключ-не-менее-32-байт"
+```
+
+Перед реальным деплоем обязательно задайте `SECRET_KEY` через переменные окружения; не используйте локальный файл и не коммитьте его.

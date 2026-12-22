@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from backend.config.database import get_db
-from backend.models import Post, User
+from backend.models import Post, PostPurchase, User
 from backend.schemes.posts_schema import PostCreate, PostUpdate
 from backend.services.auth import get_user
 from backend.services.posts import (
@@ -57,6 +57,15 @@ def update_post(
     post = get_post_or_404(db, post_id)
     if post.author_id != current_user.id:
         raise HTTPException(status_code=403, detail="Можно редактировать только свои посты")
+
+    has_purchases = (
+        db.query(PostPurchase.id).filter(PostPurchase.post_id == post.id).first() is not None
+    )
+    if has_purchases and not post_data.is_paid:
+        raise HTTPException(
+            status_code=400,
+            detail="Нельзя сделать бесплатным пост, который уже купили",
+        )
 
     title, content = check_post_data(post_data)
 

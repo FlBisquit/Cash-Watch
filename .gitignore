@@ -1,1 +1,12 @@
+__pycache__/
+*.py[cod]
+*.db
+database.db
+.secret_key
 backend/static/uploads/
+backend/venv/
+.pytest_cache/
+.env
+proj.zip
+node_modules/
+dist/

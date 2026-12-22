@@ -1,11 +1,13 @@
 import sys
 
+from sqlalchemy import func
+
 from backend.config.database import Base, SessionLocal, engine, ensure_schema
 from backend.models import User
 
 
 def set_admin(db, email: str, value: bool = True) -> bool:
-    user = db.query(User).filter(User.email == email).first()
+    user = db.query(User).filter(func.lower(User.email) == email.strip().lower()).first()
     if not user:
         return False
     user.is_admin = value

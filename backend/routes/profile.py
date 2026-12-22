@@ -1,6 +1,7 @@
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from backend.config.database import get_db
@@ -29,7 +30,7 @@ def update_profile(
         username = (profile_data.username or "").strip()
         if not username:
             raise HTTPException(status_code=400, detail="Имя пользователя не может быть пустым")
-        if db.query(User).filter(User.username == username, User.id != user.id).first():
+        if db.query(User).filter(func.lower(User.username) == username.lower(), User.id != user.id).first():
             raise HTTPException(status_code=400, detail="Это имя пользователя уже занято")
         user.username = username
 
