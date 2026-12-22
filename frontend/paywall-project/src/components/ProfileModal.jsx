@@ -265,7 +265,9 @@ export default function ProfileModal({ targetUserId, onClose, onUpdated }) {
                     <article className="profile-post" key={post.id}>
                       <h4>{post.title}</h4>
                       <p className="muted post-date">{formatDate(post.created_at)}</p>
-                      <p className="profile-post-excerpt">{post.content}</p>
+                      <p className="profile-post-excerpt">
+                        {post.is_locked ? "Платный пост, содержимое скрыто" : post.content}
+                      </p>
                       <p className="muted profile-post-meta">
                         ♥ {post.likes_count} · 💬 {post.comments_count}
                       </p>

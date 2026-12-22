@@ -73,6 +73,11 @@ export const deleteComment = (commentId, token) =>
 export const likePost = (postId, token) =>
   request(`/posts/${postId}/like`, { method: "POST", token });
 
+export const buyPost = (postId, token) =>
+  request(`/posts/${postId}/buy`, { method: "POST", token });
+
+export const getPurchases = (token) => request("/purchases", { token });
+
 export const getUserProfile = (userId, token) =>
   request(`/users/${userId}/profile`, { token });
 

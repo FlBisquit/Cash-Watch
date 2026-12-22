@@ -18,6 +18,7 @@ class User(Base):
     description = Column(Text, nullable=True)
     birth_date = Column(Date, nullable=True)
     is_active = Column(Boolean, default=True)
+    is_admin = Column(Boolean, default=False, server_default="0", nullable=False)
     created_at = Column(DateTime, default=datetime.now)
     posts = relationship("Post", back_populates="author")
     comments = relationship("Comment", back_populates="author")

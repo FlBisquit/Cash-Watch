@@ -22,12 +22,14 @@ export default function PostCard({
   onCancelEdit,
   onUpdate,
   onLike,
+  onBuy,
   onLoadComments,
   onAddComment,
   onDeleteComment,
   onOpenProfile,
 }) {
   const [liking, setLiking] = useState(false);
+  const [buying, setBuying] = useState(false);
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [comments, setComments] = useState([]);
   const [commentsLoading, setCommentsLoading] = useState(false);
@@ -52,6 +54,18 @@ export default function PostCard({
       setActionError(err.message);
     } finally {
       setLiking(false);
+    }
+  }
+
+  async function handleBuy() {
+    setBuying(true);
+    setActionError("");
+    try {
+      await onBuy(post.id);
+    } catch (err) {
+      setActionError(err.message);
+    } finally {
+      setBuying(false);
     }
   }
 
@@ -137,7 +151,16 @@ export default function PostCard({
         <>
           <h3 className="post-title">{post.title}</h3>
           {post.image && <img className="post-image" src={imageUrl(post.image)} alt="" loading="lazy" />}
-          <p className="post-content">{post.content}</p>
+          {post.is_locked ? (
+            <div className="locked-post">
+              <p className="muted">Содержимое доступно после покупки.</p>
+              <button type="button" onClick={handleBuy} disabled={buying}>
+                {buying ? "Покупка..." : `Купить за ${Number(post.price).toFixed(2)}`}
+              </button>
+            </div>
+          ) : (
+            <p className="post-content">{post.content}</p>
+          )}
 
           {post.is_owner && (
             <div className="form-actions">

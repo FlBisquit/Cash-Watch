@@ -5,6 +5,7 @@ export default function MainLayout({
   onLogout,
   onOpenProfile,
   onCreatePost,
+  onOpenPurchases,
   children,
 }) {
   return (
@@ -24,6 +25,9 @@ export default function MainLayout({
               title="Создать пост"
             >
               <Plus size={20} strokeWidth={2.5} />
+            </button>
+            <button className="secondary" onClick={onOpenPurchases}>
+              История
             </button>
             <button className="secondary" onClick={onOpenProfile}>
               Профиль

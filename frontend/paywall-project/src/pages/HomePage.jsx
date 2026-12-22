@@ -1,6 +1,7 @@
 ﻿import { useCallback, useEffect, useState } from "react";
 import {
   addComment,
+  buyPost,
   deleteComment,
   getComments,
   getPosts,
@@ -125,6 +126,16 @@ export default function HomePage({ onOpenProfile, postsVersion = 0 }) {
     }
   }
 
+  async function handleBuy(postId) {
+    try {
+      const bought = await buyPost(postId, token);
+      setPosts((previous) => previous.map((post) => (post.id === postId ? bought : post)));
+    } catch (err) {
+      if (err.status === 401) logout();
+      throw err;
+    }
+  }
+
   async function handleLoadComments(postId) {
     try {
       return await getComments(postId, token);
@@ -196,6 +207,7 @@ export default function HomePage({ onOpenProfile, postsVersion = 0 }) {
             onCancelEdit={cancelEdit}
             onUpdate={handleUpdatePost}
             onLike={handleLike}
+            onBuy={handleBuy}
             onLoadComments={handleLoadComments}
             onAddComment={handleAddComment}
             onDeleteComment={handleDeleteComment}

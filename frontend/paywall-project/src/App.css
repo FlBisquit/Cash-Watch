@@ -328,6 +328,13 @@ button:focus-visible {
   line-height: 1.6;
 }
 
+.locked-post {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin: 12px 0;
+}
+
 .empty-state {
   display: grid;
   gap: 6px;

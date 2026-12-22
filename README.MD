@@ -13,6 +13,8 @@
 - Ответы на комментарии: ветка плоская (ответ всегда привязывается к корневому комментарию ветки), при ответе автоматически подставляется `@ник`.
 - Профиль в модальном окне: просмотр своего/чужого профиля, редактирование `username`, `description`, `birth_date`, аватара (загрузка файла).
 - Просмотр профиля автора по клику на имя в посте/комментарии.
+- У платных постов текст и картинка скрыты до покупки. Автор и администратор видят их всегда.
+- Покупка платного поста (без реальной оплаты) и история покупок и продаж.
 - Загруженные файлы отдаются backend'ом из `/uploads/...` (в dev фронт обращается через `/api/uploads/...`).
 
 ## Стек
@@ -25,14 +27,34 @@
 ```text
 Cash-Watch/
 ├── backend/                  # FastAPI API
-│   ├── main.py               # Точки входа API
-│   ├── config/database.py    # Подключение к SQLite + лёгкая проверка схемы
+│   ├── main.py               # Создание приложения и подключение роутеров
+│   ├── make_admin.py         # Выдать или снять права администратора
+│   ├── config/
+│   │   ├── database.py       # Подключение к SQLite + лёгкая проверка схемы
+│   │   └── settings.py       # Ключ, срок токена, настройки загрузки
+│   ├── routes/               # Эндпоинты
+│   │   ├── auth.py           # /register, /login
+│   │   ├── profile.py        # /profile, /users/{id}/profile
+│   │   ├── posts.py          # /posts
+│   │   ├── comments.py       # комментарии
+│   │   ├── likes.py          # лайки
+│   │   ├── purchases.py      # покупка и история
+│   │   └── uploads.py        # загрузка картинок
+│   ├── services/             # Логика, которую используют роуты
+│   │   ├── auth.py           # пароли, токены, текущий пользователь
+│   │   ├── posts.py          # вывод поста и скрытие платного содержимого
+│   │   ├── comments.py       # ветки комментариев
+│   │   ├── profile.py        # сборка профиля
+│   │   └── purchases.py      # выборка истории
 │   ├── models/               # Модели базы данных
 │   ├── schemes/              # Pydantic-схемы
+│   ├── tests/                # Автотесты backend
 │   ├── static/uploads/       # Загруженные изображения (создаётся автоматически)
 │   └── venv/                 # Виртуальное окружение (если создано)
 ├── frontend/
 │   └── paywall-project/      # React + Vite приложение
+│       ├── src/              # Компоненты, страницы, api.js
+│       └── tests/            # Автотесты frontend
 ├── database.db               # Файл SQLite (используется при запуске из корня проекта)
 └── README.MD
 ```
@@ -99,6 +121,15 @@ python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000 -B
 
 > Важно: запускайте `uvicorn` из корня проекта. Команда `uvicorn main:app --reload` из папки `backend` некорректна для этого проекта и может привести к ошибке прокси `502` на фронтенде.
 
+## Администратор
+
+Сначала зарегистрируйте аккаунт, затем из корня проекта:
+
+```powershell
+python -m backend.make_admin you@example.com
+python -m backend.make_admin you@example.com --remove
+```
+
 ## 2. Запуск frontend
 
 Откройте второй терминал и выполните:
@@ -137,10 +168,32 @@ Vite проксирует запросы `/api/*` на `http://127.0.0.1:8000` (
 - `POST /posts/{post_id}/comments` — добавить комментарий/ответ (`parent_id`).
 - `DELETE /comments/{comment_id}` — удалить комментарий (автор комментария или автор поста).
 
+### Покупки
+
+- `POST /posts/{post_id}/buy` — купить платный пост.
+- `GET /purchases` — история: `bought` (купил) и `sold` (продал).
+
 ### Загрузка файлов
 
 - `POST /uploads/image` — загрузка изображения (multipart `file`), возвращает `{ "filename": "..." }`.
 - `GET /uploads/{filename}` — получение загруженного файла (статическая раздача).
+
+## Автотесты
+
+Backend (из корня проекта):
+
+```powershell
+python -m pip install pytest httpx
+python -m pytest backend/tests
+```
+
+Frontend:
+
+```powershell
+cd frontend\paywall-project
+npm install
+npm test
+```
 
 ## Остановка
 
@@ -167,4 +220,4 @@ npm run preview
 
 ## Примечание по безопасности
 
-В `backend/main.py` используется тестовый ключ `SECRET_KEY = "change-this-secret-key"`. Перед реальным деплоем замените его на секретное значение из переменных окружения.
+В `backend/config/settings.py` используется тестовый ключ `SECRET_KEY = "change-this-secret-key"`. Перед реальным деплоем замените его на секретное значение из переменных окружения.

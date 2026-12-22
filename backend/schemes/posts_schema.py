@@ -36,6 +36,7 @@ class PostOut(BaseModel):
     comments_count: int = 0
     likes_count: int = 0
     liked_by_me: bool = False
+    is_locked: bool = False
 
     class Config:
         from_attributes = True
