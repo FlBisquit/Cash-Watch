@@ -43,7 +43,7 @@ def test_cannot_buy_twice_own_or_free(client, make_user, make_post):
     paid = make_post(anna, price=100)
     free = make_post(anna)
     client.post(f"/posts/{paid['id']}/buy", headers=boris)
-    assert client.post(f"/posts/{paid['id']}/buy", headers=boris).status_code == 400
+    assert client.post(f"/posts/{paid['id']}/buy", headers=boris).status_code == 409
     assert client.post(f"/posts/{paid['id']}/buy", headers=anna).status_code == 400
     assert client.post(f"/posts/{free['id']}/buy", headers=boris).status_code == 400
     assert client.post("/posts/999/buy", headers=boris).status_code == 404

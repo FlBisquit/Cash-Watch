@@ -167,6 +167,12 @@ button.secondary {
   border-color: var(--border);
 }
 
+button.danger {
+  background: transparent;
+  color: var(--danger);
+  border-color: #efcaca;
+}
+
 .link-button {
   margin-top: 12px;
   padding: 0;

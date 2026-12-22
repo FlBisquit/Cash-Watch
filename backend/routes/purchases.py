@@ -29,7 +29,7 @@ def buy_post(
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise HTTPException(status_code=400, detail="Пост уже куплен")
+        raise HTTPException(status_code=409, detail="Пост уже куплен")
 
     return serialize_post(post, current_user, db)
 

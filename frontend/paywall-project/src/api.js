@@ -63,6 +63,9 @@ export const createPost = (payload, token) =>
 export const updatePost = (postId, payload, token) =>
   request(`/posts/${postId}`, { method: "PUT", body: payload, token });
 
+export const deletePost = (postId, token) =>
+  request(`/posts/${postId}`, { method: "DELETE", token });
+
 export const getComments = (postId, token) =>
   request(`/posts/${postId}/comments`, { token });
 

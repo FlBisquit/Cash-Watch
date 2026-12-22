@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from backend.config.database import get_db
-from backend.models import Post, PostPurchase, User
+from backend.models import Comment, Like, Post, PostPurchase, User
 from backend.schemes.posts_schema import PostCreate, PostUpdate
 from backend.services.auth import get_user
 from backend.services.posts import (
@@ -77,3 +77,23 @@ def update_post(
     db.commit()
     db.refresh(post)
     return serialize_post(post, current_user, db)
+
+
+@router.delete("/posts/{post_id}")
+def delete_post(
+    post_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_user),
+):
+    post = get_post_or_404(db, post_id)
+    if post.author_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Можно удалять только свои посты")
+
+    db.query(Comment).filter(Comment.post_id == post.id).delete(synchronize_session=False)
+    db.query(Like).filter(Like.post_id == post.id).delete(synchronize_session=False)
+    db.query(PostPurchase).filter(PostPurchase.post_id == post.id).delete(
+        synchronize_session=False
+    )
+    db.delete(post)
+    db.commit()
+    return {"ok": True}

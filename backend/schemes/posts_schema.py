@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class PostCreate(BaseModel):
@@ -21,6 +21,8 @@ class PostUpdate(BaseModel):
 
 
 class PostOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     author_id: int
     author_username: str
@@ -37,6 +39,3 @@ class PostOut(BaseModel):
     likes_count: int = 0
     liked_by_me: bool = False
     is_locked: bool = False
-
-    class Config:
-        from_attributes = True

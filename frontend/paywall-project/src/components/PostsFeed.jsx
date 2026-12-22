@@ -14,6 +14,7 @@ export default function PostsFeed({
   onStartEdit,
   onCancelEdit,
   onUpdate,
+  onDelete,
   onLike,
   onBuy,
   onLoadComments,
@@ -58,6 +59,7 @@ export default function PostsFeed({
               onStartEdit={onStartEdit}
               onCancelEdit={onCancelEdit}
               onUpdate={onUpdate}
+              onDelete={onDelete}
               onLike={onLike}
               onBuy={onBuy}
               onLoadComments={onLoadComments}

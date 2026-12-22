@@ -3,6 +3,7 @@ import {
   addComment,
   buyPost,
   deleteComment,
+  deletePost,
   getComments,
   getPosts,
   likePost,
@@ -114,6 +115,17 @@ export default function HomePage({ onOpenProfile, postsVersion = 0 }) {
     }
   }
 
+  async function handleDeletePost(postId) {
+    try {
+      await deletePost(postId, token);
+      if (editingId === postId) cancelEdit();
+      setPosts((previous) => previous.filter((post) => post.id !== postId));
+    } catch (err) {
+      if (err.status === 401) logout();
+      throw err;
+    }
+  }
+
   async function handleLike(postId) {
     try {
       const state = await likePost(postId, token);
@@ -206,6 +218,7 @@ export default function HomePage({ onOpenProfile, postsVersion = 0 }) {
             onStartEdit={startEdit}
             onCancelEdit={cancelEdit}
             onUpdate={handleUpdatePost}
+            onDelete={handleDeletePost}
             onLike={handleLike}
             onBuy={handleBuy}
             onLoadComments={handleLoadComments}

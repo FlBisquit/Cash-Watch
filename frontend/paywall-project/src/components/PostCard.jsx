@@ -21,6 +21,7 @@ export default function PostCard({
   onStartEdit,
   onCancelEdit,
   onUpdate,
+  onDelete,
   onLike,
   onBuy,
   onLoadComments,
@@ -30,6 +31,7 @@ export default function PostCard({
 }) {
   const [liking, setLiking] = useState(false);
   const [buying, setBuying] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [comments, setComments] = useState([]);
   const [commentsLoading, setCommentsLoading] = useState(false);
@@ -66,6 +68,19 @@ export default function PostCard({
       setActionError(err.message);
     } finally {
       setBuying(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!window.confirm("Удалить этот пост?")) return;
+    setDeleting(true);
+    setActionError("");
+    try {
+      await onDelete(post.id);
+    } catch (err) {
+      setActionError(err.message);
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -166,6 +181,9 @@ export default function PostCard({
             <div className="form-actions">
               <button className="secondary" onClick={() => onStartEdit(post)}>
                 Редактировать
+              </button>
+              <button type="button" className="danger" onClick={handleDelete} disabled={deleting}>
+                {deleting ? "Удаление..." : "Удалить"}
               </button>
             </div>
           )}

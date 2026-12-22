@@ -165,6 +165,7 @@ Vite проксирует запросы `/api/*` на `http://127.0.0.1:8000` (
 - `GET /posts` — лента постов (с `likes_count`, `comments_count`, `liked_by_me`).
 - `POST /posts` — создать пост.
 - `PUT /posts/{post_id}` — редактировать свой пост.
+- `DELETE /posts/{post_id}` — удалить свой пост.
 - `POST /posts/{post_id}/like` — поставить лайк (идемпотентно).
 - `GET /posts/{post_id}/comments` — комментарии поста деревом (`replies`).
 - `POST /posts/{post_id}/comments` — добавить комментарий/ответ (`parent_id`).
