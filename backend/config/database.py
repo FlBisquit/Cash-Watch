@@ -24,7 +24,8 @@ class Base(DeclarativeBase):
 def ensure_schema():
     """Добавляет недостающие колонки в уже существующую базу без Alembic."""
     inspector = inspect(engine)
-    if "users" not in inspector.get_table_names():
+    table_names = inspector.get_table_names()
+    if "users" not in table_names:
         return
 
     columns = {column["name"] for column in inspector.get_columns("users")}
@@ -36,12 +37,17 @@ def ensure_schema():
         with engine.begin() as connection:
             connection.execute(text("ALTER TABLE users ADD COLUMN is_admin BOOLEAN NOT NULL DEFAULT 0"))
 
-    table_names = inspector.get_table_names()
     if "comments" in table_names:
         comment_columns = {column["name"] for column in inspector.get_columns("comments")}
         if "parent_id" not in comment_columns:
             with engine.begin() as connection:
                 connection.execute(text("ALTER TABLE comments ADD COLUMN parent_id INTEGER"))
+
+    if "posts" in table_names:
+        post_columns = {column["name"] for column in inspector.get_columns("posts")}
+        if "views" not in post_columns:
+            with engine.begin() as connection:
+                connection.execute(text("ALTER TABLE posts ADD COLUMN views INTEGER NOT NULL DEFAULT 0"))
 
 
 def get_db():

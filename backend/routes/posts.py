@@ -25,6 +25,19 @@ def list_posts(
     return [serialize_post(post, current_user, db, stats) for post in posts]
 
 
+@router.post("/posts/{post_id}/view")
+def view_post(
+    post_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_user),
+):
+    post = get_post_or_404(db, post_id)
+    post.views = (post.views or 0) + 1
+    db.commit()
+    db.refresh(post)
+    return {"views": post.views}
+
+
 @router.post("/posts")
 def create_post(
     post_data: PostCreate,

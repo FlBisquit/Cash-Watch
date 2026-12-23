@@ -8,6 +8,7 @@ import {
   getPosts,
   likePost,
   updatePost,
+  viewPost,
 } from "../api.js";
 import { useAuth } from "../store/useAuth.js";
 import AuthForm from "../components/AuthForm.jsx";
@@ -43,14 +44,14 @@ export default function HomePage({ onOpenProfile, postsVersion = 0 }) {
   const [editPost, setEditPost] = useState(emptyPost);
 
   const loadPosts = useCallback(
-    async (currentToken = token) => {
+    async (currentToken = token, { silent = false } = {}) => {
       if (!currentToken) {
         setPosts([]);
         setPostError("");
         setPostsLoading(false);
         return;
       }
-      setPostsLoading(true);
+      if (!silent) setPostsLoading(true);
       try {
         const data = await getPosts(currentToken);
         setPosts(data);
@@ -62,7 +63,7 @@ export default function HomePage({ onOpenProfile, postsVersion = 0 }) {
           setPostError(err.message);
         }
       } finally {
-        setPostsLoading(false);
+        if (!silent) setPostsLoading(false);
       }
     },
     [token, logout],
@@ -112,6 +113,23 @@ export default function HomePage({ onOpenProfile, postsVersion = 0 }) {
       }
     } finally {
       setSavingPost(false);
+    }
+  }
+
+  async function handleView(postId) {
+    try {
+      const result = await viewPost(postId, token);
+      setPosts((previous) =>
+        previous.map((post) =>
+          post.id === postId ? { ...post, views: result.views ?? (post.views || 0) + 1 } : post,
+        ),
+      );
+    } catch (err) {
+      if (err.status === 401) {
+        logout();
+      } else {
+        setPostError(err.message);
+      }
     }
   }
 
@@ -209,7 +227,7 @@ export default function HomePage({ onOpenProfile, postsVersion = 0 }) {
             posts={posts}
             loading={postsLoading}
             error={postError}
-            onRefresh={() => loadPosts(token)}
+            onRefresh={() => loadPosts(token, { silent: true })}
             editingId={editingId}
             editForm={editPost}
             setEditForm={setEditPost}
@@ -225,6 +243,7 @@ export default function HomePage({ onOpenProfile, postsVersion = 0 }) {
             onAddComment={handleAddComment}
             onDeleteComment={handleDeleteComment}
             onOpenProfile={onOpenProfile}
+            onView={handleView}
           />
         </>
       )}

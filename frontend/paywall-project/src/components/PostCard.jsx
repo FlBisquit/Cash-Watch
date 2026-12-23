@@ -1,5 +1,5 @@
-﻿import { useState } from "react";
-import { Heart, MessageCircle } from "lucide-react";
+﻿import { memo, useState } from "react";
+import { Eye, Heart, MessageCircle } from "lucide-react";
 import CommentItem from "./CommentItem.jsx";
 import PostForm from "./PostForm.jsx";
 import { imageUrl } from "../api.js";
@@ -11,7 +11,7 @@ function formatDate(value) {
   return date.toLocaleString("ru-RU");
 }
 
-export default function PostCard({
+function PostCard({
   post,
   isEditing,
   editForm,
@@ -28,6 +28,7 @@ export default function PostCard({
   onAddComment,
   onDeleteComment,
   onOpenProfile,
+  onView,
 }) {
   const [liking, setLiking] = useState(false);
   const [buying, setBuying] = useState(false);
@@ -38,6 +39,7 @@ export default function PostCard({
   const [commentText, setCommentText] = useState("");
   const [commentSaving, setCommentSaving] = useState(false);
   const [actionError, setActionError] = useState("");
+  const [viewed, setViewed] = useState(false);
 
   async function refreshComments() {
     try {
@@ -135,8 +137,14 @@ export default function PostCard({
     }
   }
 
+  function registerView() {
+    if (viewed || post.is_locked) return;
+    setViewed(true);
+    void onView?.(post.id);
+  }
+
   return (
-    <article className="card post-card">
+    <article className="card post-card" onMouseEnter={registerView} onFocusCapture={registerView}>
       <div className="post-top">
         <div>
           <button className="author-button" onClick={() => onOpenProfile(post.author_id)}>
@@ -208,6 +216,10 @@ export default function PostCard({
               <MessageCircle size={17} />
               <span>{post.comments_count}</span>
             </button>
+            <span className="action view-count" aria-label="Просмотры" title="Просмотры">
+              <Eye size={17} />
+              <span>{post.views ?? 0}</span>
+            </span>
           </div>
 
           {actionError && <p role="alert">{actionError}</p>}
@@ -255,3 +267,15 @@ export default function PostCard({
     </article>
   );
 }
+
+function arePostCardEqual(prev, next) {
+  return (
+    prev.post === next.post &&
+    prev.isEditing === next.isEditing &&
+    prev.editForm === next.editForm &&
+    prev.saving === next.saving &&
+    prev.token === next.token
+  );
+}
+
+export default memo(PostCard, arePostCardEqual);

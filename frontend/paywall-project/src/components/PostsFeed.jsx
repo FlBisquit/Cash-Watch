@@ -1,7 +1,8 @@
+import { memo } from "react";
 import { RefreshCw } from "lucide-react";
 import PostCard from "./PostCard.jsx";
 
-export default function PostsFeed({
+function PostsFeed({
   posts,
   loading,
   error,
@@ -21,6 +22,7 @@ export default function PostsFeed({
   onAddComment,
   onDeleteComment,
   onOpenProfile,
+  onView,
 }) {
   return (
     <section className="feed">
@@ -66,6 +68,7 @@ export default function PostsFeed({
               onAddComment={onAddComment}
               onDeleteComment={onDeleteComment}
               onOpenProfile={onOpenProfile}
+              onView={onView}
             />
           ))}
         </div>
@@ -73,3 +76,29 @@ export default function PostsFeed({
     </section>
   );
 }
+
+function areEqual(prev, next) {
+  return (
+    prev.posts === next.posts &&
+    prev.loading === next.loading &&
+    prev.error === next.error &&
+    prev.editingId === next.editingId &&
+    prev.editForm === next.editForm &&
+    prev.saving === next.saving &&
+    prev.token === next.token &&
+    prev.onRefresh === next.onRefresh &&
+    prev.onStartEdit === next.onStartEdit &&
+    prev.onCancelEdit === next.onCancelEdit &&
+    prev.onUpdate === next.onUpdate &&
+    prev.onDelete === next.onDelete &&
+    prev.onLike === next.onLike &&
+    prev.onBuy === next.onBuy &&
+    prev.onLoadComments === next.onLoadComments &&
+    prev.onAddComment === next.onAddComment &&
+    prev.onDeleteComment === next.onDeleteComment &&
+    prev.onOpenProfile === next.onOpenProfile &&
+    prev.onView === next.onView
+  );
+}
+
+export default memo(PostsFeed, areEqual);
